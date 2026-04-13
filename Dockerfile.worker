@@ -1,0 +1,18 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+COPY IntegraCorp.sln ./
+COPY src/IntegraCorp.Worker/IntegraCorp.Worker.csproj src/IntegraCorp.Worker/
+
+RUN dotnet restore src/IntegraCorp.Worker/IntegraCorp.Worker.csproj
+
+COPY src/IntegraCorp.Worker/ src/IntegraCorp.Worker/
+
+RUN dotnet publish src/IntegraCorp.Worker/IntegraCorp.Worker.csproj -c Release -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/runtime:8.0 AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENV DOTNET_ENVIRONMENT=Development
+EXPOSE 9091
+ENTRYPOINT ["dotnet", "IntegraCorp.Worker.dll"]

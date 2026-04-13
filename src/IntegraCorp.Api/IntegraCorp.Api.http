@@ -1,0 +1,6 @@
+@IntegraCorp.Api_HostAddress = http://localhost:5069
+
+GET {{IntegraCorp.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
